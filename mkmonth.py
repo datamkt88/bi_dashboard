@@ -37,8 +37,9 @@ for f in sorted(glob.glob(f'{new}/*.py')):
     if s != o: open(f, 'w').write(s)
 DM = lambda d: d.strftime('%d/%m/%Y')
 Dm1 = (db - dt.timedelta(1)).isoformat()
+_lbl = 'Oct' if f"print('Oct NRU'," in open(f'{new}/ref_exec.py').read() else O   # 'Oct' only in the first (Oct->Nov) crossing
 edit('ref_exec.py', [(f"X['partial']='{da.isoformat()}'", f"X['partial']='{db.isoformat()}'"),
-                     (f"print('Oct NRU',sum(r[E['NRU']] for r in new['{O}']),'FDU',sum(r[E['FDU']] for r in new['{O}']))",
+                     (f"print('{_lbl} NRU',sum(r[E['NRU']] for r in new['{O}']),'FDU',sum(r[E['FDU']] for r in new['{O}']))",
                       f"print('{N} NRU',sum(r[E['NRU']] for r in new['{N}']),'FDU',sum(r[E['FDU']] for r in new['{N}']))")])
 open(f'{new}/ref_mkt.py', 'w').write(f'''import json,re,collections,sys
 sys.argv=['x']; sys.path.insert(0,'.')
@@ -75,8 +76,8 @@ _ms = "MS=json.load(open('state/config.json'))['month']+'-01'   # current month 
 if f"r[0]<'{O}-01'" in _mk:   # literal month start -> read it from state/config.json (fix first made in r04m)
     _old = re.search(r"\nold=\{.*?r\[0\]>='" + O + r"-01'\}\n", _mk).group(0)
     edit('mk.py', [(_old, '\n' + _ms + _old[1:].replace(f"r[0]>='{O}-01'", "r[0]>=MS")), (f"r[0]<'{O}-01'", "r[0]<MS")])
-edit('mk.py', [
-               (f"D['prows']=[r for r in D['prows'] if r[0] not in ('{P}','{O}')]+po['sep']+po['oct']", "D['prows']=[r for r in D['prows'] if r[0]!=po['month']]+po['cur']"),
+_pr = f"D['prows']=[r for r in D['prows'] if r[0] not in ('{P}','{O}')]+po['sep']+po['oct']"   # Oct->Nov layout; later months already generic
+edit('mk.py', ([(_pr, "D['prows']=[r for r in D['prows'] if r[0]!=po['month']]+po['cur']")] if _pr in open(f'{new}/mk.py').read() else []) + [
                (re.search(r"D\['dlast'\]=.*", open(f'{new}/mk.py').read()).group(0), f"D['dlast']='{Dm1}'; D['factmax']='{db.isoformat()}'; D['asof']='{db.isoformat()} {B['time']}:00'")])
 edit('ref_prod.py', [(f"mi=PM['m'].index('{O}'); si=PM['m'].index('{P}')", f"mi=PM['m'].index('{N}'); si=PM['m'].index('{O}')"),
                      (re.search(r"DAYS=\[str\(dt\.date\(.*?\)\) for i in range\(\d+\)\]", open(f'{new}/ref_prod.py').read()).group(0), f"DAYS=[str(dt.date({yN},{mN},1)+dt.timedelta(i)) for i in range({db.day})]"),
@@ -92,8 +93,9 @@ edit('build_vip3s.py', [(f"fx.get('{O}|'+cid,0)", f"fx.get('{N}|'+cid,0)"),
                         (re.search(r"'ref':'[^']*'", open(f'{new}/build_vip3s.py').read()).group(0), f"'ref':'{db.isoformat()}'"),
                         (re.search(r"'asof':'[^']*'", open(f'{new}/build_vip3s.py').read()).group(0), f"'asof':'{db.isoformat()} {B['time2']}'")])
 edit('build_mg.py', [(re.search(r"'partial':'[^']*','dlast':'[^']*','dpart':'[^']*'", open(f'{new}/build_mg.py').read()).group(0), f"'partial':'{N}','dlast':'{Dm1}','dpart':'{db.isoformat()}'")])
-edit('mg_rd.py', [(f"('{new}/RDoct','{O}')", f"('{prev}/RDoct','{O}'),('{new}/RDoct','{N}')"),
-                  (f"f.startswith('{new}')", f"f.startswith('r')")])
+edit('mg_rd.py', [(f"('{new}/RDoct','{O}')", f"('{prev}/RDoct','{O}'),('{new}/RDoct','{N}')")]
+                 + ([(f"f.startswith('{new}')", f"f.startswith('r')")] if f"f.startswith('{new}')" in open(f'{new}/mg_rd.py').read() else []))
+assert "f.startswith('r')" in open(f'{new}/mg_rd.py').read()
 s = open(f'{new}/final.py').read()
 s = re.sub(r"R=\[.*?\]\n", f"R=[('{DM(da)} {A['time']}','{DM(db)} {B['time']}'),('{DM(da)} {A['time2']}','{DM(db)} {B['time2']}')]\n", s); open(f'{new}/final.py', 'w').write(s)
 # build_top.py: the old month's bonus pull becomes a fixed part (cut at the new month), then the new pull
