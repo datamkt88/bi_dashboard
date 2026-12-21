@@ -127,7 +127,7 @@ If **ref_prod** prints a non-empty `miss` (e.g. `('P', 'KS88 Cockfighting')`, `(
 - **build_seg:** every `m/d T C P V VC VP (x, x, 0, [])`. The **third number must be 0**: the segment cubes have to reconcile with the product cube.
 - **vip2s:** `FDU cust rows X exec X | NRU Y Y` (equal pairs). `saba mismatch 0`.
 - **build_mg:** `mismatches 0`.
-- **mg_rd:** `missing 2` on `m` is known and accepted (Sep redepositors 11,171 vs 11,179). `Depr mismatch 0`.
+- **mg_rd:** `missing 0` on `m` and `d`, `Depr mismatch 0`. Jun-Nov 2026 redepositors come from `rdfix/RD_<month>.csv` (re-pulled 21 Dec 2026 after Power BI renamed "Live Stream / Velotv Streaming" to "KOL/Livestream / VelosportsTV"; ids in `rdfix/ids.txt`). If Power BI renames a segment again, `m` shows missing > 0: re-pull those months with `queries/RDoct.dax` (dates changed) the same way.
 - **t60.js:** `errors []` and a K2 line with real numbers.
 - Output: `B2C-Marketing.html`, about 30 MB.
 
