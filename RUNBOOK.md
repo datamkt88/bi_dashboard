@@ -249,7 +249,7 @@ python3 mkmonth.py r31 r02a ids_r02a.json && bash run.sh r02a
 
 ## 6. Scheduled refresh
 
-Scheduled task "Dashboard refresh 10:00 & 13:00 (cloud)" (10:00 and 13:00 MYT, every day). Each run pulls via the **cloud route** (3.2), skips the build if Power BI has no new data, uses `prevmonth.sh` (3.8) on days 1-15 so last month is refreshed too, and republishes the artifact last. "Automatically approve" is on.
+Scheduled task "Dashboard refresh 13:00 daily (cloud)" (once a day at 13:00 MYT; the 10:00 run was dropped on 22 Dec 2026). Run folders are r<DD>b (r<DD>b2 if that name is taken). Each run pulls via the **cloud route** (3.2), skips the build if Power BI has no new data, uses `prevmonth.sh` (3.8) on days 1-15 so last month is refreshed too, and republishes the artifact last. "Automatically approve" is on.
 
 - Validated 29 Oct 2026 18:00: full cloud pull ~23 min (one query at a time), then the normal build (newrun + run.sh, segment-map top-up via cloud/pbiq.py on PP) passed every check with no page errors.
 - The task is still tied to the linked laptop in the Claude app, so keep that laptop online with the Claude desktop app open; the Power BI sign-in on the laptop is no longer needed.
